@@ -2,7 +2,7 @@ import mqtt from "mqtt";
 import { MQTT_CONFIG, DEFAULT_REGION } from "../config/vinfast";
 import { parseTelemetry } from "../utils/telemetryMapper";
 import { setMqttStatus, recordMqttMessage } from "../stores/mqttStore";
-import staticAliasMap from "../config/static_alias_map.json";
+import staticAliasMap from "../config/static_alias_map.json" with { type: "json" };
 
 // --- SigV4 URL Signing (Web Crypto API, no dependencies) ---
 
@@ -262,12 +262,12 @@ export class MqttTelemetryClient {
 
     try {
       this.client.removeAllListeners();
-    } catch {}
+    } catch { }
 
     const nextToken = ++this._connectToken;
     try {
       this.client.end(true);
-    } catch {}
+    } catch { }
     this.client = null;
     return nextToken;
   }

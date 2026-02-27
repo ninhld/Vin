@@ -1,4 +1,4 @@
-import staticAliasMap from "./static_alias_map.json";
+import staticAliasMap from "./static_alias_map.json" with { type: "json" };
 
 export const DEFAULT_REGION = "vn";
 
