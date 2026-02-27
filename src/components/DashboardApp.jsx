@@ -11,6 +11,7 @@ import DigitalTwin from "./DigitalTwin";
 import SystemHealth from "./SystemHealth";
 import MobileNav from "./MobileNav";
 import ErrorBoundary from "./ErrorBoundary";
+import NotificationManager from "./NotificationManager";
 
 // Lazy load heavy drawers — only fetched when opened
 const ChargingHistoryDrawer = React.lazy(
@@ -37,6 +38,7 @@ export default function DashboardApp({ vin: initialVin }) {
       {/* Render DashboardController once — persists across loading→initialized transition.
           This prevents the double data-fetch that caused the loading flash. */}
       <DashboardController vin={initialVin} />
+      {isInitialized && vin && <NotificationManager />}
 
       {!isInitialized || !vin ? (
         <AuthGate />
