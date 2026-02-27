@@ -215,13 +215,20 @@ export default function DigitalTwin() {
                   <path d="M1705 2290 c-25 -28 -23 -76 4 -103 l22 -22 870 0 871 0 25 29 c27 31 25 66 -4 99 -15 16 -71 17 -893 17 -866 0 -877 0 -895 -20z" />
                 </g>
               </svg>
-              <span className="truncate">
-                {data.vin ? (
-                  data.customizedVehicleName || data.model
-                ) : (
-                  <div className="h-6 w-32 bg-gray-200 animate-pulse rounded"></div>
+              <div className="flex flex-row items-center flex-wrap gap-x-2.5 gap-y-1">
+                <span className="truncate text-xl">
+                  {data.vin ? (
+                    data.customizedVehicleName || data.model
+                  ) : (
+                    <div className="h-6 w-32 bg-gray-200 animate-pulse rounded"></div>
+                  )}
+                </span>
+                {data.licensePlate && (
+                  <span className="text-[10px] md:text-[11px] font-mono font-bold text-gray-500 tracking-wider uppercase bg-gray-100 px-2 py-0.5 rounded-md inline-block border border-gray-200 shadow-[inset_0_1px_1px_rgba(255,255,255,1),_0_1px_2px_rgba(0,0,0,0.05)] leading-none mt-0.5">
+                    {data.licensePlate}
+                  </span>
                 )}
-              </span>
+              </div>
             </h3>
 
             {/* Odometer (Right) */}
@@ -231,8 +238,8 @@ export default function DigitalTwin() {
               </span>
               <div className="flex items-baseline gap-1 animate-in fade-in slide-in-from-right-4 duration-700 delay-300">
                 {data.vin &&
-                data.odometer !== null &&
-                data.odometer !== undefined ? (
+                  data.odometer !== null &&
+                  data.odometer !== undefined ? (
                   <>
                     <span className="text-base md:text-xl font-mono font-extrabold text-gray-700 tabular-nums">
                       {odo.integer}
@@ -296,8 +303,8 @@ export default function DigitalTwin() {
               >
                 {data.warrantyExpirationDate
                   ? new Date(data.warrantyExpirationDate).toLocaleDateString(
-                      "vi-VN",
-                    )
+                    "vi-VN",
+                  )
                   : "N/A"}
               </span>
               <span className="text-gray-300">|</span>
@@ -395,11 +402,10 @@ export default function DigitalTwin() {
                   <button
                     key={v.vinCode}
                     onClick={() => switchVehicle(v.vinCode)}
-                    className={`transition-all duration-300 rounded-full ${
-                      idx === currentIndex
-                        ? "w-6 h-2 bg-gray-800"
-                        : "w-2 h-2 bg-gray-300 hover:bg-gray-500"
-                    }`}
+                    className={`transition-all duration-300 rounded-full ${idx === currentIndex
+                      ? "w-6 h-2 bg-gray-800"
+                      : "w-2 h-2 bg-gray-300 hover:bg-gray-500"
+                      }`}
                     title={
                       v.customizedVehicleName || v.vehicleName || "Vehicle"
                     }
@@ -415,24 +421,29 @@ export default function DigitalTwin() {
           ></div>
 
           {carImageSrc && (
-            <img
-              ref={imgRef}
-              src={carImageSrc}
-              alt="Vehicle Isometric"
-              draggable={false}
-              className={`w-full h-full object-contain drop-shadow-2xl z-10 scale-105 ${getImageAnimClass()} ${dragOffset !== 0 ? "" : "transition-all duration-500"} ${imageLoaded ? "opacity-100" : "opacity-0"}`}
+            <div
+              className={`absolute inset-0 z-10 scale-105 ${getImageAnimClass()} ${dragOffset !== 0 ? "" : "transition-all duration-500"} ${imageLoaded ? "opacity-100" : "opacity-0"}`}
               style={
                 dragOffset !== 0
                   ? { transform: getImageTransform(), transition: "none" }
                   : undefined
               }
-              onLoad={() => setImageLoaded(true)}
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.style.display = "none";
-                setImageLoaded(true);
-              }}
-            />
+            >
+              <img
+                ref={imgRef}
+                src={carImageSrc}
+                alt="Vehicle"
+                draggable={false}
+                className="w-full h-full object-contain drop-shadow-2xl"
+                onLoad={() => setImageLoaded(true)}
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.style.display = "none";
+                  setImageLoaded(true);
+                }}
+              />
+              {/* Removed absolute overlay for license plate from image. It's moved to the header. */}
+            </div>
           )}
 
           {!carImageSrc && (
