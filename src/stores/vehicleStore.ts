@@ -22,6 +22,7 @@ export interface VehicleInfo {
   warrantyMileage?: number | null;
   batteryCapacity?: number | null; // kWh
   vehicleAliasVersion?: string;
+  licensePlate?: string;
 }
 
 export interface VehicleState {
@@ -56,6 +57,7 @@ export interface VehicleState {
   vehicleImage?: string; // Link image from API
   manufacturer?: string;
   interiorColor?: string;
+  licensePlate?: string;
 
   // Climate
   outside_temp?: number | null;
@@ -160,6 +162,7 @@ export const vehicleStore = map<VehicleState>({
   trim: "",
   user_name: "",
   user_avatar: "",
+  licensePlate: undefined,
 
   battery_level: null,
   range: null,
@@ -754,8 +757,8 @@ const parseBatteryCapacityKwh = (vehicleInfo: any): number | null => {
     vehicleInfo?.batteryCapacityKWH;
   const batteryCapacity =
     rawBatteryCapacity !== null &&
-    rawBatteryCapacity !== undefined &&
-    rawBatteryCapacity !== ""
+      rawBatteryCapacity !== undefined &&
+      rawBatteryCapacity !== ""
       ? Number(rawBatteryCapacity)
       : null;
 
@@ -826,6 +829,7 @@ const getVehicleBaseState = (
     warrantyExpirationDate: vehicleInfo.warrantyExpirationDate,
     warrantyMileage: vehicleInfo.warrantyMileage,
     battery_capacity_kwh: batteryCapacity,
+    licensePlate: vehicleInfo.licensePlate || vehicleInfo.numberPlate,
   };
 };
 
@@ -1057,9 +1061,11 @@ export const fetchVehicles = async (): Promise<string | null> => {
           warrantyExpirationDate: v.warrantyExpirationDate,
           warrantyMileage: v.warrantyMileage,
           battery_capacity_kwh: v.batteryCapacity ?? null,
+          licensePlate: v.licensePlate || v.numberPlate,
         };
       });
       vehicleStore.setKey("vehicleCache", cache);
+
 
       // Automatically switch to the first vehicle
       const firstVin = vehicles[0].vinCode;
