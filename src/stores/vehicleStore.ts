@@ -148,6 +148,7 @@ export interface VehicleState {
   isRefreshing?: boolean;
   isInitialized?: boolean;
   isEnriching?: boolean; // True when fetching Location/Weather externally
+  authFailed?: boolean; // True when authentication definitively failed
 }
 
 // Demo Mode / Default State
@@ -253,6 +254,7 @@ export const vehicleStore = map<VehicleState>({
   isRefreshing: false,
   isInitialized: false,
   isEnriching: false,
+  authFailed: false,
 });
 
 // Reactive version counter — bumped every time MQTT snapshot receives new data.

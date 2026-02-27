@@ -60,6 +60,14 @@ export default function DashboardController({ vin: initialVin }) {
     };
 
     const init = async () => {
+      // Early exit: if user has no session, signal auth failure immediately
+      // instead of making API calls that will 401. This avoids the Capacitor
+      // issue where window.location.href = "/login" doesn't navigate properly.
+      if (!api.isLoggedIn) {
+        vehicleStore.setKey("authFailed", true);
+        return;
+      }
+
       let targetVin = initialVin || vehicleStore.get().vin;
 
       // Sequential: fetchVehicles handles 401 → token refresh.
@@ -70,22 +78,23 @@ export default function DashboardController({ vin: initialVin }) {
         if (!isMounted.current) return;
       }
 
-      // fetchUser after vehicles — token is guaranteed fresh
-      await fetchUser();
-      if (!isMounted.current) return;
-
+      // Only fetch user profile if vehicle fetch succeeded.
+      // If targetVin is null, we redirect to login below, so user profile is unnecessary.
       if (targetVin) {
+        await fetchUser();
+        if (!isMounted.current) return;
+
         // Preload full charging history for dashboard stats.
         void fetchChargingSessions(targetVin);
       }
 
-      // If still no VIN or failed to fetch, redirect to login
+      // If still no VIN or failed to fetch, signal auth failure
       if (!targetVin && isMounted.current) {
         console.warn(
           "No vehicle found or init failed. Clearing session and redirecting.",
         );
         api.clearSession();
-        window.location.href = "/login";
+        vehicleStore.setKey("authFailed", true);
         return;
       }
 

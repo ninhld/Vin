@@ -6,6 +6,7 @@ import {
   refreshVehicle,
 } from "../stores/vehicleStore";
 import { api } from "../services/api";
+import apiConfig from "../config/api";
 import { mqttStore } from "../stores/mqttStore";
 import AboutModal from "./AboutModal";
 
@@ -161,7 +162,7 @@ export default function VehicleHeader({ onOpenCharging, onOpenTelemetry }) {
   const handleLogout = async () => {
     try {
       // Best effort server logout
-      await fetch(`${import.meta.env.PUBLIC_API_URL || ""}/api/logout`, {
+      await fetch(`${apiConfig.BASE_URL}/api/logout`, {
         method: "POST",
         credentials: "include",
       });

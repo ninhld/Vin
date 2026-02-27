@@ -3,6 +3,7 @@ import { MQTT_CONFIG, DEFAULT_REGION } from "../config/vinfast";
 import { parseTelemetry } from "../utils/telemetryMapper";
 import { setMqttStatus, recordMqttMessage } from "../stores/mqttStore";
 import staticAliasMap from "../config/static_alias_map.json";
+import apiConfig from "../config/api";
 
 // --- SigV4 URL Signing (Web Crypto API, no dependencies) ---
 
@@ -294,7 +295,7 @@ export class MqttTelemetryClient {
       return;
     }
 
-    const response = await fetch("/api/mqtt-credentials", {
+    const response = await fetch(`${apiConfig.BASE_URL}/api/mqtt-credentials`, {
       cache: "no-store",
       credentials: "include",
     });

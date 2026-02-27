@@ -1,4 +1,5 @@
 import { REGIONS, DEFAULT_REGION } from "../config/vinfast";
+import apiConfig from "../config/api";
 
 const SESSION_KEY = "vf_session";
 
@@ -113,8 +114,10 @@ class VinFastAPI {
 
   deleteCookie(name) {
     if (typeof document === "undefined") return;
+    const isHttps = window.location.protocol === "https:";
     document.cookie =
-      name + "=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
+      name +
+      `=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT; SameSite=Lax${isHttps ? "; Secure" : ""}`;
   }
 
   saveSession() {
@@ -220,7 +223,7 @@ class VinFastAPI {
     this.rememberMe = rememberMe;
 
     // Use local proxy
-    const url = `/api/login`;
+    const url = `${apiConfig.BASE_URL}/api/login`;
     const payload = {
       email,
       password,
@@ -232,6 +235,7 @@ class VinFastAPI {
       const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(payload),
       });
 
@@ -306,9 +310,10 @@ class VinFastAPI {
 
   async _doRefresh() {
     try {
-      const response = await fetch("/api/refresh", {
+      const response = await fetch(`${apiConfig.BASE_URL}/api/refresh`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           region: this.region,
           rememberMe: this.rememberMe,
@@ -333,8 +338,9 @@ class VinFastAPI {
   }
 
   async _fetchWithRetry(url, options = {}) {
-    // Inject headers
+    // Inject headers and credentials for cross-origin cookie auth
     options.headers = options.headers || this._getHeaders();
+    options.credentials = "include";
 
     let response = await fetch(url, options);
 
@@ -349,7 +355,6 @@ class VinFastAPI {
         this._logProxyRoute(url, response);
       } else {
         this.clearSession();
-        window.location.href = "/login";
         throw new Error("Session expired");
       }
     }
@@ -402,7 +407,7 @@ class VinFastAPI {
     // Proxy user-vehicle
     // Original: ${this.regionConfig.api_base}/ccarusermgnt/api/v1/user-vehicle
     const proxyPath = `ccarusermgnt/api/v1/user-vehicle`;
-    const url = `/api/proxy/${proxyPath}?region=${this.region}`;
+    const url = `${apiConfig.BASE_URL}/api/proxy/${proxyPath}?region=${this.region}`;
 
     const response = await this._fetchWithRetry(url);
     if (!response.ok) throw new Error("Failed to fetch vehicles");
@@ -420,7 +425,7 @@ class VinFastAPI {
 
   async getUserProfile() {
     // Use new proxy endpoint that supports cookie auth
-    const url = `/api/user?region=${this.region}`;
+    const url = `${apiConfig.BASE_URL}/api/user?region=${this.region}`;
     const response = await this._fetchWithRetry(url);
 
     if (!response.ok) {
@@ -437,7 +442,7 @@ class VinFastAPI {
     if (!this.vin) throw new Error("VIN is required");
 
     const proxyPath = `modelmgmt/api/v2/vehicle-model/mobile-app/vehicle/get-alias`;
-    const url = `/api/proxy/${proxyPath}?region=${this.region}&version=${version}`;
+    const url = `${apiConfig.BASE_URL}/api/proxy/${proxyPath}?region=${this.region}&version=${version}`;
 
     const response = await this._fetchWithRetry(url);
     if (!response.ok) throw new Error("Failed to fetch aliases");
@@ -463,7 +468,6 @@ class VinFastAPI {
       // Handle business-logic 401 (sometimes in body with 200 OK)
       if (json.code === 401000 || json.message?.includes("expired")) {
         this.clearSession();
-        window.location.href = "/login";
         throw new Error("Session expired (API Code 401000)");
       }
     }
@@ -478,7 +482,7 @@ class VinFastAPI {
   async registerResources(vin, requestObjects) {
     if (!vin || !requestObjects || requestObjects.length === 0) return;
     const proxyPath = `ccaraccessmgmt/api/v1/telemetry/${vin}/list_resource`;
-    const url = `/api/proxy/${proxyPath}?region=${this.region}`;
+    const url = `${apiConfig.BASE_URL}/api/proxy/${proxyPath}?region=${this.region}`;
     try {
       const response = await this._fetchWithRetry(url, {
         method: "POST",
@@ -501,7 +505,7 @@ class VinFastAPI {
 
   async searchChargingStations(latitude, longitude, excludeFavorite = false) {
     const proxyPath = `ccarcharging/api/v1/stations/search`;
-    const url = `/api/proxy/${proxyPath}?region=${this.region}`;
+    const url = `${apiConfig.BASE_URL}/api/proxy/${proxyPath}?region=${this.region}`;
 
     const response = await this._fetchWithRetry(url, {
       method: "POST",
@@ -521,7 +525,7 @@ class VinFastAPI {
     const requestVin = vinOverride ?? this.vin;
     if (!requestVin) throw new Error("VIN is required");
     const proxyPath = `ccarcharging/api/v1/charging-sessions/search`;
-    const url = `/api/proxy/${proxyPath}?region=${this.region}&page=${page}&size=${size}`;
+    const url = `${apiConfig.BASE_URL}/api/proxy/${proxyPath}?region=${this.region}&page=${page}&size=${size}`;
 
     const response = await this._fetchWithRetry(url, {
       method: "POST",
@@ -603,7 +607,7 @@ class VinFastAPI {
     try {
       const params = new URLSearchParams({ model });
       if (year) params.set("year", String(year));
-      const response = await fetch(`/api/known-aliases?${params}`);
+      const response = await fetch(`${apiConfig.BASE_URL}/api/known-aliases?${params}`);
       if (!response.ok) return { aliases: [], source: "error" };
       return await response.json();
     } catch (e) {
@@ -614,7 +618,7 @@ class VinFastAPI {
 
   async reportKnownAliases(model, year, aliases, discoveredBy) {
     try {
-      const response = await fetch("/api/known-aliases", {
+      const response = await fetch(`${apiConfig.BASE_URL}/api/known-aliases`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model, year, aliases, discoveredBy }),
