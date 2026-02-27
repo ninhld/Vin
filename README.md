@@ -108,11 +108,22 @@ You can get the whole system running in minutes.
 
 To deploy the dashboard to Cloudflare Pages:
 
-```bash
-npm run deploy
-```
+1. Authenticate with Cloudflare:
+    ```bash
+    npx wrangler login
+    ```
 
-_Note: Requires Cloudflare authentication (`npx wrangler login`)._
+2. Create KV Namespace:
+    ```bash
+    npx wrangler kv namespace create VFDashboard
+    ```
+
+3. Open `wrangler.toml`, find the existing `[[kv_namespaces]]` entry for `VFDashboard`, and replace its `id` value with the one from the command output. **Do not add a second `[[kv_namespaces]]` block with the same `binding`**.
+
+4. Deploy the dashboard:
+    ```bash
+    npm run deploy
+    ```
 
 ## ⚠ Disclaimer
 
