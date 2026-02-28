@@ -3,6 +3,7 @@ import { useStore } from "@nanostores/react";
 import { vehicleStore } from "../stores/vehicleStore";
 import DashboardController from "./DashboardController";
 import AuthGate from "./AuthGate";
+import Login from "./Login";
 import VehicleHeader from "./VehicleHeader";
 import CarStatus from "./CarStatus";
 import ChargingHistory from "./ChargingHistory";
@@ -19,7 +20,7 @@ const ChargingHistoryDrawer = React.lazy(
 const TelemetryDrawer = React.lazy(() => import("./TelemetryDrawer"));
 
 export default function DashboardApp({ vin: initialVin }) {
-  const { isInitialized, vin } = useStore(vehicleStore);
+  const { isInitialized, vin, authFailed } = useStore(vehicleStore);
   const [activeTab, setActiveTab] = useState("vehicle");
   const [isChargingDrawerOpen, setIsChargingDrawerOpen] = useState(false);
   const [isTelemetryDrawerOpen, setIsTelemetryDrawerOpen] = useState(false);
@@ -38,7 +39,9 @@ export default function DashboardApp({ vin: initialVin }) {
           This prevents the double data-fetch that caused the loading flash. */}
       <DashboardController vin={initialVin} />
 
-      {!isInitialized || !vin ? (
+      {authFailed ? (
+        <Login />
+      ) : !isInitialized || !vin ? (
         <AuthGate />
       ) : (
         <div className="fixed inset-0 w-full h-[100dvh] z-0 md:static md:min-h-[100dvh] md:h-auto md:max-w-7xl md:min-w-[1280px] md:mx-auto p-4 md:pt-2 pb-28 md:pb-2 animate-in fade-in duration-700 flex flex-col md:grid md:grid-rows-[auto_1fr] md:gap-2 overflow-hidden md:overflow-visible">

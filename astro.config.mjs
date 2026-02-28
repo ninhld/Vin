@@ -6,9 +6,11 @@ import tailwindcss from "@tailwindcss/vite";
 
 import cloudflare from "@astrojs/cloudflare";
 
+const isCapacitor = process.env.BUILD_TARGET === "capacitor";
+
 // https://astro.build/config
 export default defineConfig({
-  output: "server",
+  output: isCapacitor ? "static" : "server",
   devToolbar: {
     enabled: false,
   },
@@ -18,8 +20,12 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
-  adapter: cloudflare({
-    imageService: "compile",
-    sessionKVBindingName: "VFDashboard",
-  }),
+  ...(isCapacitor
+    ? {}
+    : {
+        adapter: cloudflare({
+          imageService: "compile",
+          sessionKVBindingName: "VFDashboard",
+        }),
+      }),
 });

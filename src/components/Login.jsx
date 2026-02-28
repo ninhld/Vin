@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { api } from "../services/api";
+import { vehicleStore } from "../stores/vehicleStore";
 
 export default function Login({ bgImage }) {
   const [email, setEmail] = useState("");
@@ -25,7 +26,11 @@ export default function Login({ bgImage }) {
     try {
       await api.authenticate(email, password, region, rememberMe);
 
-      // Successful login
+      // Reset auth failure flag so DashboardApp re-renders with DashboardController.
+      // Needed for Capacitor where window.location.href may not trigger a full reload.
+      vehicleStore.setKey("authFailed", false);
+
+      // Successful login — reload to re-initialize dashboard
       window.location.href = "/";
     } catch (err) {
       setError(err.message || "Login failed");

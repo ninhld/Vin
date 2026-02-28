@@ -5,7 +5,7 @@ import pluginReact from "eslint-plugin-react";
 
 export default [
   {
-    ignores: ["dist/", ".astro/"],
+    ignores: ["dist/", ".astro/", "android/", "ios/"],
   },
   {
     ...pluginJs.configs.recommended,

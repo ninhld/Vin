@@ -14,9 +14,19 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "clean": "rimraf dist .wrangler",
-    "deploy": "npm run clean && npm run build && wrangler pages deploy dist"
+    "deploy": "npm run clean && npm run build && wrangler pages deploy dist",
+    "build:cap": "mv src/pages/api src/pages/_api && BUILD_TARGET=capacitor astro build; r=$?; mv src/pages/_api src/pages/api; exit $r",
+    "cap:sync": "cap sync",
+    "cap:open:android": "cap open android",
+    "cap:open:ios": "cap open ios",
+    "cap:build:android": "npm run build:cap && (npx cap add android || true) && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "cap:build:android:release": "npm run build:cap && (npx cap add android || true) && npx cap sync android && cd android && ./gradlew bundleRelease",
+    "cap:build:ios": "npm run build:cap && (npx cap add ios || true) && npx cap sync ios && cd ios/App && xcodebuild build -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.1.0",
+    "@capacitor/cli": "^8.1.0",
+    "@capacitor/ios": "^8.1.0",
     "@eslint/js": "^9.0.0",
     "astro-eslint-parser": "^1.3.0",
     "eslint": "^9.0.0",
@@ -32,6 +42,7 @@
     "@astrojs/cloudflare": "^12.6.12",
     "@astrojs/node": "^9.5.3",
     "@astrojs/react": "^4.4.2",
+    "@capacitor/core": "^8.1.0",
     "@nanostores/react": "^1.0.0",
     "@tailwindcss/vite": "^4.1.18",
     "@types/react": "^19.2.14",

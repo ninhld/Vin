@@ -105,13 +105,17 @@ export const POST = async ({ request, cookies, locals }) => {
     const expiresIn = data.expires_in || 3600;
     const tokenExpiresAt = Date.now() + expiresIn * 1000;
 
+    // Cross-origin Capacitor requests need SameSite=None for cookies to work
+    const origin = request.headers.get("Origin") || "";
+    const isCrossOrigin = origin === "https://localhost" || origin === "capacitor://localhost";
+
     // Disable `secure` on localhost (HTTP) so cookies work in dev
     const isLocalhost = new URL(request.url).hostname === "localhost";
     const cookieOptions = {
       path: "/",
       httpOnly: true,
-      secure: !isLocalhost,
-      sameSite: "lax",
+      secure: isCrossOrigin ? true : !isLocalhost,
+      sameSite: isCrossOrigin ? "none" : "lax",
     };
 
     if (rememberMe) {
