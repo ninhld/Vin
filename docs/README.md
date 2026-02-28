@@ -46,6 +46,11 @@ Welcome to the technical documentation for the **VinFast Dashboard** project. Th
 - **Target Audience**: DevOps, Developers
 - **Contents**: Cloudflare Pages deployment, KV setup, local development.
 
+### [Mobile Build Guide](./MOBILE_BUILD.md)
+
+- **Target Audience**: Mobile Developers
+- **Contents**: Building for Android and iOS using Capacitor, prerequisites, and builds commands.
+
 ### API Documentation
 
 Detailed API and protocol documentation is available in the `docs/api/` directory:

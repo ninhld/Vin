@@ -114,6 +114,15 @@ npm run deploy
 
 _Note: Requires Cloudflare authentication (`npx wrangler login`)._
 
+### Mobile Build (Android & iOS)
+
+This dashboard can be built as a native mobile application using **Capacitor**.
+
+-   **Android**: `npm run cap:build:android`
+-   **iOS**: `npm run cap:build:ios`
+
+For detailed prerequisites and build instructions, see the [**Mobile Build Guide**](./docs/MOBILE_BUILD.md).
+
 ## ⚠ Disclaimer
 
 **This software is not affiliated with, endorsed by, or connected to VinFast Auto or its subsidiaries.**
